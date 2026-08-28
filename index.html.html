@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NICO E-BOOK — Dongeng Lengkap Nusantara</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,700;1,400&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #f4edd8;
+            --card: #ffffff;
+            --text-main: #2a1f17;
+            --text-muted: #6b5a4b;
+            --primary: #7a3e10;
+            --secondary: #c9932b;
+            --border: #dfd0b5;
+            --shadow-real: 0 20px 40px rgba(42, 31, 23, 0.15);
+            --header-bg: rgba(244, 237, 216, 0.95);
+            --book-paper: #faf6ed;
+        }
+
+        body.dark {
+            --bg: #120e0b;
+            --card: #1c1612;
+            --text-main: #f3e5d8;
+            --text-muted: #a39281;
+            --primary: #e6a15c;
+            --secondary: #d4af37;
+            --border: #33271e;
+            --shadow-real: 0 25px 50px rgba(0, 0, 0, 0.8);
+            --header-bg: rgba(18, 14, 11, 0.95);
+            --book-paper: #17120e;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        h1, h2, h3, .logo-title { font-family: 'Cinzel', serif; }
+
+        header {
+            position: sticky; top: 0; z-index: 1000;
+            background: var(--header-bg);
+            backdrop-filter: blur(10px);
+            border-bottom: 2px solid var(--border);
+        }
+
+        .header-inner {
+            max-width: 1100px; margin: auto; padding: 14px 20px;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+
+        .logo { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+        .logo-icon { font-size: 30px; }
+        .logo-title { font-size: 22px; font-weight: 900; color: var(--primary); letter-spacing: 1.5px; }
+        .logo span { display: block; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 11px; color: var(--text-muted); }
+
+        .theme-toggle {
+            background: var(--card); border: 1px solid var(--border);
+            color: var(--text-main); width: 42px; height: 42px; border-radius: 50%;
+            cursor: pointer; font-size: 18px; box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .hero-wrapper { max-width: 1100px; margin: 24px auto 0; padding: 0 20px; }
+        .hero {
+            padding: 60px 20px; text-align: center; border-radius: 24px;
+            background: linear-gradient(180deg, rgba(20, 13, 8, 0.75) 0%, rgba(20, 13, 8, 0.9) 100%),
+                        url("https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1500&q=80") center/cover no-repeat;
+            color: #ffffff; box-shadow: var(--shadow-real); border: 1px solid rgba(212, 175, 55, 0.3);
+        }
+        .hero h1 { font-size: 38px; margin-bottom: 12px; }
+        .hero p { max-width: 650px; margin: auto; font-size: 15px; color: #e4d7ca; }
+
+        .container { max-width: 1100px; margin: auto; padding: 35px 20px; }
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+        .section-title { font-size: 24px; color: var(--primary); }
+
+        .story-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px; }
+        .story-card {
+            background: var(--card); border: 1px solid var(--border); border-radius: 18px; overflow: hidden;
+            box-shadow: var(--shadow-real); display: flex; flex-direction: column; transition: 0.3s;
+        }
+        .story-card:hover { transform: translateY(-5px); border-color: var(--secondary); }
+        .story-card-image { height: 180px; position: relative; }
+        .story-card-image img { width: 100%; height: 100%; object-fit: cover; }
+        .region-tag {
+            position: absolute; top: 10px; right: 10px; background: rgba(0, 0, 0, 0.75);
+            color: #ffffff; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 8px;
+        }
+        .story-info { padding: 18px; display: flex; flex-direction: column; flex: 1; }
+        .story-info h3 { font-size: 18px; margin-bottom: 8px; }
+        .story-info p { font-size: 13px; color: var(--text-muted); margin-bottom: 15px; flex: 1; }
+        .read-btn {
+            width: 100%; padding: 12px; border-radius: 10px; background: var(--primary);
+            color: white; font-weight: 700; font-size: 13px; border: none; cursor: pointer; transition: 0.3s;
+        }
+        .read-btn:hover { background: var(--secondary); }
+
+        .reader {
+            display: none; position: fixed; inset: 0; z-index: 2000; background: rgba(10, 8, 6, 0.95);
+            backdrop-filter: blur(10px); overflow-y: auto;
+        }
+        .reader.active { display: block; }
+        .reader-header { position: sticky; top: 0; z-index: 10; background: var(--header-bg); border-bottom: 1px solid var(--border); }
+        .reader-top { max-width: 850px; margin: auto; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; }
+        .close-reader { background: rgba(231, 76, 60, 0.15); color: #e74c3c; border: 1px solid #e74c3c; padding: 6px 16px; border-radius: 15px; font-weight: 700; cursor: pointer; }
+
+        .reader-content { max-width: 800px; margin: 25px auto; padding: 0 15px 140px; }
+        .book-page {
+            background: var(--book-paper); border: 1px solid var(--border); box-shadow: var(--shadow-real);
+            border-radius: 16px; padding: 40px 30px; min-height: 500px;
+        }
+        .book-page h1 { text-align: center; font-size: 28px; color: var(--primary); margin-bottom: 4px; }
+        .book-page h2 { text-align: center; font-size: 12px; margin-bottom: 20px; font-weight: 700; color: var(--secondary); text-transform: uppercase; letter-spacing: 2px; }
+
+        .chapter-title { text-align: center; font-size: 20px; color: var(--text-main); font-family: 'Playfair Display', serif; font-style: italic; margin-bottom: 20px; border-bottom: 1px dashed var(--border); padding-bottom: 8px; }
+        .book-text p { font-family: 'Playfair Display', serif; font-size: 18px; line-height: 1.9; text-align: justify; margin-bottom: 18px; text-indent: 25px; }
+        .book-text p:first-of-type { text-indent: 0; }
+        .book-text p:first-of-type:first-letter { font-size: 42px; color: var(--primary); float: left; line-height: 1; padding-right: 10px; font-family: 'Cinzel', serif; font-weight: 900; }
+
+        .reader-controls-fixed { position: fixed; bottom: 0; left: 0; right: 0; background: var(--header-bg); border-top: 1px solid var(--border); padding: 14px 20px; z-index: 20; }
+        .reader-controls-inner { max-width: 800px; margin: auto; display: flex; flex-direction: column; gap: 8px; }
+        .progress-container { display: flex; align-items: center; gap: 12px; }
+        .progress { flex: 1; height: 6px; background: var(--border); border-radius: 10px; overflow: hidden; }
+        .progress-bar { height: 100%; width: 0%; background: var(--primary); }
+        .page-info { font-size: 12px; font-weight: 700; color: var(--text-muted); min-width: 80px; text-align: right; }
+        .page-buttons { display: flex; justify-content: space-between; gap: 12px; }
+        .page-buttons button { flex: 1; padding: 10px 16px; border-radius: 10px; background: var(--primary); color: white; font-weight: 700; font-size: 13px; border: none; cursor: pointer; }
+        .page-buttons button:disabled { opacity: 0.3; cursor: not-allowed; }
+
+        footer { margin-top: 50px; padding: 30px 20px; text-align: center; background: var(--card); border-top: 1px solid var(--border); }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="header-inner">
+            <a href="#" class="logo">
+                <span class="logo-icon">📜</span>
+                <div>
+                    <div class="logo-title">NICO E-BOOK</div>
+                    <span>Edisi Koleksi 5 Dongeng Lengkap</span>
+                </div>
+            </a>
+            <button class="theme-toggle" onclick="toggleDark()" id="themeBtn">🌙</button>
+        </div>
+    </header>
+
+    <div class="hero-wrapper">
+        <section class="hero">
+            <h1>Koleksi Lengkap Dongeng Nusantara</h1>
+            <p>Nikmati kisah-kisah legenda Indonesia dengan narasi yang panjang, detail, dan mendalam.</p>
+        </section>
+    </div>
+
+    <main class="container">
+        <div class="section-header">
+            <h2 class="section-title">Pilih Cerita</h2>
+        </div>
+        <div class="story-grid" id="storyGrid"></div>
+    </main>
+
+    <div class="reader" id="reader">
+        <div class="reader-header">
+            <div class="reader-top">
+                <div style="font-size: 16px; font-weight: 700; color: var(--primary);" id="readerTitle">Membaca Cerita</div>
+                <button class="close-reader" onclick="closeReader()">✕ Tutup Buku</button>
+            </div>
+        </div>
+
+        <div class="reader-content">
+            <div class="book-page">
+                <h1 id="bookTitle">Judul Cerita</h1>
+                <h2 id="bookRegion">Asal Daerah</h2>
+                <div class="chapter-title" id="chapterTitle">Bab 1</div>
+                <div class="book-text" id="bookText"></div>
+            </div>
+        </div>
+
+        <div class="reader-controls-fixed">
+            <div class="reader-controls-inner">
+                <div class="progress-container">
+                    <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+                    <div class="page-info" id="pageInfo">Bab 1</div>
+                </div>
+                <div class="page-buttons">
+                    <button id="prevBtn" onclick="previousPage()">⬅ Bab Sebelumnya</button>
+                    <button id="nextBtn" onclick="nextPage()">Bab Berikutnya ➡</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <h3>📖 NICO E-BOOK</h3>
+        <p>© 2026 NICO E-BOOK. Siap Dijual di Lynk.id.</p>
+    </footer>
+
+    <script>
+        const stories = [
+            {
+                title: "Sangkuriang & Tangkuban Perahu",
+                region: "Jawa Barat",
+                coverImage: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=80",
+                summary: "Kisah cinta terlarang, perahu raksasa, dan terciptanya Gunung Tangkuban Perahu.",
+                chapters: [
+                    { 
+                        title: "Bab 1: Lahirnya Sangkuriang dan Rahasia Si Tumang", 
+                        text: `<p>Pada zaman dahulu kala di Priangan, Kerajaan Pasundan dipimpin oleh seorang raja yang bijaksana. Sang raja memiliki seorang putri cantik bernama Dayang Sumbi. Dayang Sumbi tidak hanya berparas elok, tetapi juga sangat gemar menenun kain di sebuah pondok kecil di tepi hutan.</p>
+                               <p>Suatu hari saat sedang menenun, pintal benang milik Dayang Sumbi jatuh dan menggelinding jauh keluar dari panggung pondoknya. Karena merasa malas untuk mengambilnya kembali, tanpa berpikir panjang Dayang Sumbi mengucapkan sebuah sumpah: "Siapapun yang mau mengambilkan pintal benangku, jika ia perempuan akan kuangkat menjadi saudara, dan jika ia laki-laki maka ia akan kujadikan suamiku."</p>
+                               <p>Tak disangka-sangka, yang mengambilkan pintal benang tersebut adalah seekor anjing istana bernama Si Tumang. Si Tumang bukanlah anjing sembarangan, melainkan titisan dewa yang dikutuk turun ke bumi. Demi memegang teguh janjinya, Dayang Sumbi pun bersedia menikah dengan Si Tumang. Dari pernikahan tersebut, lahirlah seorang bayi laki-laki yang sangat tampan dan diberi nama Sangkuriang.</p>
+                               <p>Sangkuriang tumbuh menjadi pemuda yang gagah, kuat, dan sangat tangkas dalam berburu. Namun, Dayang Sumbi merahasiakan identitas asli Si Tumang dari Sangkuriang. Sangkuriang hanya tahu bahwa Si Tumang adalah anjing setia yang selalu menemaninya berburu ke dalam hutan setiap hari.</p>`
+                    },
+                    { 
+                        title: "Bab 2: Tragedi Berburu dan Pengusiran Sangkuriang", 
+                        text: `<p>Pada suatu hari, Dayang Sumbi sangat mengidamkan makan hati rusa. Ia meminta Sangkuriang untuk pergi ke hutan berburu rusa bersama Si Tumang. Sangkuriang dengan bersemangat menyanggupi permintaan ibunya dan langsung berangkat menyusuri belantara hutan yang lebat.</p>
+                               <p>Seharian penuh Sangkuriang mencari keberadaan rusa, namun tidak ada satu pun hewan buruan yang melintas. Hari sudah semakin sore dan matahari mulai tenggelam. Sangkuriang mulai merasa cemas karena khawatir akan membuat ibunya kecewa. Tiba-tiba, Sangkuriang melihat seekor babi hutan melintas. Ia langsung menyuruh Si Tumang untuk mengejar hewan tersebut.</p>
+                               <p>Namun Si Tumang menolak untuk mengejar babi hutan itu karena tahu bahwa babi hutan tersebut adalah titisan dewi. Karena kesal Si Tumang tidak menuruti perintahnya, Sangkuriang menjadi sangat marah. Dalam puncak emosinya, Sangkuriang mengarahkan panahnya ke arah Si Tumang dan membunuhnya. Sangkuriang mengambil hati Si Tumang lalu membawanya pulang ke rumah untuk dimasak oleh ibunya.</p>
+                               <p>Dayang Sumbi memasak hati tersebut dan memakannya dengan lahap. Namun setelah selesai makan, ia baru menyadari Si Tumang tidak tampak di rumah. Saat bertanya pada Sangkuriang, betapa terkejutnya Dayang Sumbi mendengar pengakuan putranya bahwa hati yang baru saja dimakannya adalah hati Si Tumang.</p>
+                               <p>Sangat murka dan sedih, Dayang Sumbi mengambil sendok kayu penggorengan lalu memukulkannya ke dahi Sangkuriang hingga meninggalkan luka robek yang cukup dalam. Dayang Sumbi mengusir Sangkuriang dari rumah. Dengan hati hancur dan dahi berdarah, Sangkuriang pergi meninggalkan kampung halamannya tanpa arah tujuan.</p>`
+                    },
+                    { 
+                        title: "Bab 3: Syarat Mustahil dan Lahirnya Tangkuban Perahu", 
+                        text: `<p>Bertahun-tahun berlalu, Sangkuriang tumbuh menjadi pemuda yang sangat sakti setelah berguru ke berbagai pertapaan. Suatu hari dalam pengembaraannya, ia sampai di sebuah daerah yang sangat indah dan bertemu dengan seorang wanita yang luar biasa cantik. Sangkuriang langsung jatuh cinta dan melamarnya. Wanita itu adalah Dayang Sumbi, yang telah dianugerahi kecantikan abadi oleh para dewa sehingga tidak pernah menua.</p>
+                               <p>Dayang Sumbi pun menerima lamaran pemuda tampan tersebut. Namun pada suatu hari ketika Sangkuriang hendak pergi berburu, ia meminta Dayang Sumbi merapikan ikat kepalanya. Saat merapikan rambut Sangkuriang, Dayang Sumbi terperanjat melihat bekas luka di dahi pemuda itu. Ia menyadari bahwa pemuda itu adalah Sangkuriang, anak kandungnya sendiri!</p>
+                               <p>Dayang Sumbi mencoba menjelaskan rahasia tersebut kepada Sangkuriang, namun Sangkuriang yang sudah terbuai cinta menolak untuk percaya dan tetap bersikeras untuk menikahi Dayang Sumbi. Untuk menggagalkan pernikahan tersebut secara halus, Dayang Sumbi akhirnya mengajukan dua syarat yang tidak mungkin diwujudkan.</p>
+                               <p>"Aku mau menikah denganmu, asalkan engkau bisa membendung sungai Citarum menjadi sebuah danau besar, dan buatkan sebuah perahu raksasa untuk menyeberanginya. Kedua hal itu harus selesai sebelum fajar menyingsing!" tegas Dayang Sumbi.</p>
+                               <p>Sangkuriang menyetujui syarat tersebut. Dengan kesaktiannya, Sangkuriang memanggil ribuan makhluk halus dan jin untuk membantunya. Hanya dalam hitungan jam, bendungan hampir selesai dan perahu besar hampir wujud sempurna. Melihat hal itu, Dayang Sumbi merasa panik. Ia berdoa meminta petunjuk dewa dan memukulkan kain tenun merah ke arah timur sehingga membentang warna kemerahan layaknya fajar. Ayam-ayam jantan pun berkokok bersahutan.</p>
+                               <p>Para jin yang mengira pagi telah tiba langsung berlarian ketakutan meninggalkan pekerjaan yang belum selesai. Sangkuriang sadar bahwa ia telah ditipu. Mengamuk hebat karena gagal memenuhi syarat, Sangkuriang melepaskan sumbatan bendungan dan menendang perahu raksasa yang buatannya jauh ke udara. Perahu tersebut melayang dan jatuh terbalik, lalu membatu menjadi sebuah gunung besar yang kini kita kenal sebagai Gunung Tangkuban Perahu.</p>`
+                    }
+                ]
+            },
+            {
+                title: "Danau Toba & Pulau Samosir",
+                region: "Sumatera Utara",
+                coverImage: "https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=800&q=80",
+                summary: "Legenda pemuda Toba, janji rahasia putri ikan mas, dan bencana meluapnya danau raksasa.",
+                chapters: [
+                    { 
+                        title: "Bab 1: Keajaiban Ikan Emas", 
+                        text: `<p>Di sebuah wilayah di Sumatera Utara, hiduplah seorang pemuda yatim piatu bernama Toba. Toba adalah seorang petani yang rajin dan tekun. Setiap hari ia menggarap ladangnya yang tidak seberapa luas, dan pada sore harinya ia sering pergi ke sungai untuk memancing ikan guna dijadikan lauk makan malam.</p>
+                               <p>Suatu sore, Toba pergi memancing ke sungai. Cukup lama ia menunggu namun kailnya tak kunjung disambar ikan. Saat Toba bersiap untuk pulang, tiba-tiba umpan pada kailnya ditarik dengan sangat kuat. Toba menarik kailnya dengan sekuat tenaga dan betapa terkejutnya ia saat melihat seekor ikan mas berukuran sangat besar tersangkut di ujung kailnya.</p>
+                               <p>Ikan mas itu memiliki sisik yang amat berkilau layaknya emas murni. Toba sangat gembira dan segera membawa pulang ikan tersebut. Setibanya di rumah, Toba mendapati persediaan kayu bakarnya habis. Ia meletakkan ikan mas tersebut di dalam wadah kayu besar lalu keluar untuk mencari kayu bakar ke belakang rumah.</p>
+                               <p>Ketika Toba kembali masuk ke dalam rumah, ia terperanjat hebat. Ikan mas di dalam wadah kayu itu telah lenyap! Sebagai gantinya, berdiri seorang wanita berparas sangat jelita dengan rambut terurai panjang. Di lantai rumahnya, tersebar beberapa keping uang emas murni.</p>
+                               <p>"Jangan takut, wahai pemuda. Aku adalah putri dewa yang dikutuk menjadi ikan. Engkau telah membebaskanku dari kutukan itu," ujar wanita cantik tersebut dengan suara lembut.</p>
+                               <p>Toba yang terpesona akan kebaikan dan kecantikan sang putri memberanikan diri untuk melamarnya. Sang putri menyetujui lamaran Toba, namun dengan satu syarat mutlak: "Engkau harus berjanji untuk tidak pernah mengungkit asal-usulku dari seekor ikan. Jika janji ini engkau langgar, maka akan terjadi bencana dahsyat!" Toba menyetujui janji suci tersebut tanpa ragu sedikit pun.</p>`
+                    },
+                    { 
+                        title: "Bab 2: Pelanggaran Sumpah dan Tenggelamnya Lembah", 
+                        text: `<p>Setelah menikah, Toba dan istrinya hidup harmonis dan bahagia. Kehidupan ekonomi mereka pun semakin membaik berkat kepingan emas yang ditinggalkan sang istri. Tak lama kemudian, kebahagiaan mereka makin lengkap setelah dikaruniai seorang anak laki-laki yang diberi nama Samosir.</p>
+                               <p>Samosir tumbuh menjadi anak yang sangat aktif dan sehat. Namun, Samosir memiliki nafsu makan yang sangat luar biasa dan sedikit pemalas. Ia bisa menghabiskan makanan dalam porsi besar sekaligus dan sering menolak jika dimintai bantuan oleh orang tuanya.</p>
+                               <p>Suatu hari, sang ibu meminta Samosir mengantarkan bekal makanan untuk ayahnya yang sedang bekerja keras menggarap ladang di bawah terik matahari. Samosir awalnya enggan, namun setelah dibujuk ibunya ia mau berangkat membawa wadah bekal tersebut.</p>
+                               <p>Di tengah perjalanan menuju ladang, Samosir merasa sangat lapar. Ia membuka wadah bekal ayahnya dan memakan sebagian besar lauk serta nasi di dalamnya. Setelah kenyang, Samosir melanjutkan perjalanan dan menyerahkan sisa makanan yang sangat sedikit itu kepada ayahnya.</p>
+                               <p>Toba yang sudah sangat lapar dan lelah setelah bekerja seharian membuka wadah bekal dengan gembira. Namun betapa terkejut dan marahnya Toba saat mendapati wadah tersebut hanya berisi tulang-tulang ikan dan sedikit sisa nasi yang berantakan.</p>
+                               <p>"Mengapa bekal ayah hanya tersisa tulang seperti ini, Samosir?" tanya Toba berusaha menahan amarah.</p>
+                               <p>Dengan jujur Samosir menjawab bahwa ia merasa lapar di jalan sehingga memakan bekal tersebut. Mendengar jawaban polos anak itu, kesabaran Toba runtuh seketika. Emosi membakar dadanya hingga Toba lupa akan sumpah sucinya pada sang istri.</p>
+                               <p>"Kurang ajar kamu! Dasar anak tidak tahu diri! Memang dasarnya kamu ini anak ikan!" teriak Toba memaki Samosir secara kasar.</p>
+                               <p>Samosir menangis terisak-isak dan berlari pulang menuju rumahnya. Sampai di rumah, ia mengadukan perkataan kasar ayahnya kepada sang ibu. Mendengar aduan anak kandungnya, sang ibu menangis sedih. Rahasia besar dan janji suci mereka telah dilanggar oleh Toba.</p>
+                               <p>Seketika itu juga, langit di atas desa berubah gelap gulita. Petir menyambar-nyambar disertai gempa bumi yang amat dahsyat. Sang ibu menyuruh Samosir berlari cepat memanjat ke atas bukit tertinggi. Setelah Samosir pergi, dari bekas pijakan kaki sang ibu menyembur mata air yang sangat deras tak kunjung berhenti.</p>
+                               <p>Air terus meluap menggenangi seluruh lembah hingga menenggelamkan desa beserta Toba yang terlambat menyelamatkan diri. Luapan air raksasa itu membentuk sebuah telaga maha luas yang kini dinamakan Danau Toba, sedangkan bukit tinggi tempat Samosir menyelamatkan diri berubah menjadi pulau di tengah danau yang bernama Pulau Samosir.</p>`
+                    }
+                ]
+            },
+            {
+                title: "Malin Kundang",
+                region: "Sumatera Barat",
+                coverImage: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80",
+                summary: "Kisah klasik anak durhaka yang mengingkari ibu kandungnya hingga dikutuk menjadi batu.",
+                chapters: [
+                    {
+                        title: "Bab 1: Kehidupan Miskin dan Tekad Merantau",
+                        text: `<p>Di sebuah perkampungan nelayan di pesisir pantai Air Manis, Sumatera Barat, hiduplah seorang janda tua bernama Mande Rubayah bersama putra tunggalnya, Malin Kundang. Sejak kecil, Malin sangat disayangi oleh ibunya. Mande Rubayah bekerja keras membanting tulang menjual kue keliling kampung demi menghidupi Malin setelah suaminya lama tidak kembali dari perantauan.</p>
+                               <p>Malin tumbuh menjadi anak yang cerdas dan pemberani. Namun, melihat ibunya yang semakin tua dan terus bekerja keras, Malin merasa sangat kasihan. Ia bermimpi untuk mengubah nasib keluarganya menjadi orang kaya agar bisa membahagiakan sang ibu.</p>
+                               <p>Suatu hari, sebuah kapal dagang besar dan mewah berlabuh di pantai tempat tinggal Malin. Malin melihat peluang besar ini. Ia meminta izin kepada ibunya untuk ikut berlayar merantau bersama kapal dagang tersebut.</p>
+                               <p>"Ibu, izinkan Malin pergi merantau. Malin ingin mengubah nasib kita agar Ibu tidak perlu bekerja keras lagi," mohon Malin dengan penuh harapan.</p>
+                               <p>Dengan berat hati dan air mata menetes, Mande Rubayah akhirnya memberikan restu. Ia membekalkan tujuh bungkus nasi timbal untuk perbekalan Malin di kapal. Mande Rubayah berpesan agar Malin tidak pernah melupakan ibunya jika kelak sukses di negeri orang.</p>`
+                    },
+                    {
+                        title: "Bab 2: Kesuksesan Malin Kundang dan Sikap Durhaka",
+                        text: `<p>Bertahun-tahun telah berlalu sejak kepergian Malin. Setiap hari Mande Rubayah berdiri di tepi pantai memandang ke laut lepas, berdoa agar anak tercintanya kembali dengan selamat. Setiap ada kapal dagang yang merapat, ia selalu menanyakan keberadaan Malin kepada para awak kapal, namun tak satu pun memberikan kabar gembira.</p>
+                               <p>Hingga pada suatu hari, sebuah kapal yang luar biasa megah dengan ukiran emas berlabuh di pantai Air Manis. Berita kedatangan kapal kaya tersebut menggegerkan seluruh warga desa. Mande Rubayah dengan langkah terdesak ikut berlari menuju dermaga.</p>
+                               <p>Dari atas kapal turun seorang lelaki bertubuh gagah dengan pakaian serba mewah di dampingi seorang wanita jelita berpakaian sutra. Mande Rubayah langsung mengenali tanda lahir dan wajah pemuda itu. Dia adalah Malin Kundang, anak kandungnya!</p>
+                               <p>Dengan dada berdegup kencang dan air mata bahagia, Mande Rubayah berlari mendekati pemuda itu lalu memeluknya erat. "Malin, anakku! Engkau sudah kembali, Nak! Betapa rindunya ibumu ini..." bisik Mande Rubayah gemetar.</p>
+                               <p>Namun betapa mengejutkan respons Malin Kundang. Ia merasa malu di hadapan istrinya yang cantik dan kaya melihat seorang wanita tua berpakain compang-camping mengaku sebagai ibunya. Malin merenggut paksa pelukan ibunya dan mendorong Mande Rubayah hingga terjatuh ke pasir pantai.</p>
+                               <p>"Wanita tua tak tahu diri! Aku ini pedagang kaya raya, mana mungkin punya ibu peminta-minta seperti kamu! Pengawal, usir wanita pengemis ini!" teriak Malin Kundang tega tanpa rasa bersalah sedikit pun.</p>`
+                    },
+                    {
+                        title: "Bab 3: Murka Seorang Ibu dan Kutukan Batu",
+                        text: `<p>Mande Rubayah sangat terkejut dan hatinya hancur berkeping-keping. Anak kesayangan yang dibesarkannya dengan penuh kasih sayang tega menolak dan menghina dirinya di depan orang banyak. Istri Malin pun ikut tertawa mengejek Mande Rubayah.</p>
+                               <p>Dengan tubuh gemetar dan hati membara oleh kesedihan yang tak tertahankan, Mande Rubayah mengadahkan kedua tangannya ke langit. Di tengah deburan ombak pantai, ia memanjatkan doa khusyuk kepada Sang Kuasa.</p>
+                               <p>"Ya Tuhan yang Maha Kuasa, jika lelaki itu memang bukan anakku, aku memaafkan perbuatannya. Namun jika ia benar-benar Malin Kundang anak kandungku, aku memohon keadilan-Mu atas kedurhakaannya!" seru Mande Rubayah tegas.</p>
+                               <p>Seketika itu juga, cuaca cerah di pantai berubah menjadi mendung pekat. Angin badai bertiup kencang menggulung gelombang laut secara dahsyat. Kapal mewah milik Malin Kundang dihantam ombak raksasa hingga hancur berkeping-keping.</p>
+                               <p>Malin Kundang yang ketakutan mencoba menyelamatkan diri di atas pecahan kapal. Tiba-tiba kilat dan petir menyambar tubuhnya. Saat badai mereda, tubuh Malin Kundang telah kaku bersujud di atas pasir pantai dan perlahan-lahan berubah keras menjadi batu abadi sebagai hukuman atas kedurhakaannya.</p>`
+                    }
+                ]
+            },
+            {
+                title: "Keong Emas",
+                region: "Jawa Timur",
+                coverImage: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=800&q=80",
+                summary: "Kisah Candra Kirana yang disihir menjadi keong emas akibat kecemburuan saudaranya.",
+                chapters: [
+                    {
+                        title: "Bab 1: Cemburu Sang Kakak dan Penyihir Jahat",
+                        text: `<p>Dahulu kala di Kerajaan Daha, hidup seorang raja yang memiliki dua orang putri berparas cantik bernama Candra Kirana dan Dewi Galuh. Candra Kirana memiliki sifat yang sangat ramah, baik hati, dan dermawan. Sebaliknya, Dewi Galuh memiliki sifat angkuh, iri hati, dan dengki.</p>
+                               <p>Suatu hari, datanglah pangeran tampan dari Kerajaan Kahuripan bernama Raden Inu Kertapati untuk melamar salah satu putri raja. Raja menyetujui lamaran tersebut dan dijodohkan dengan Candra Kirana. Perjodohan ini membuat Dewi Galuh sangat marah dan cemburu.</p>
+                               <p>Dewi Galuh yang dikuasai rasa iri mendatangi seorang nenek penyihir jahat di luar istana. Ia memberikan banyak perhiasan emas dan meminta penyihir tersebut untuk menyingkirkan Candra Kirana dari kerajaan.</p>
+                               <p>Suatu sore saat Candra Kirana sedang berjalan di taman istana, penyihir jahat itu datang memantra-mantrainya. Candra Kirana seketika berubah wujud menjadi seekor Keong Emas yang berkilauan. Penyihir itu kemudian melempar Keong Emas tersebut jauh-jauh ke dalam sungai agar tidak pernah ditemukan lagi.</p>`
+                    },
+                    {
+                        title: "Bab 2: Nenek Baik Hati dan Penyamaran Rahasia",
+                        text: `<p>Keong Emas tersebut terbawa arus sungai hingga tersangkut di jala seorang nenek tua yang sedang mencari ikan di desa Dadapan. Melihat kecantikan cangkang keong tersebut, sang nenek membawanya pulang dan meletakkannya di dalam tempayan air di dapur.</p>
+                               <p>Keesokan harinya, seperti biasa nenek pergi ke sungai untuk bekerja. Namun saat pulang ke rumah pada sore hari, nenek terperanjat heran. Rumahnya yang biasanya kotor dan berantakan sudah dalam keadaan bersih rapi, dan di atas meja telah tersaji berbagai hidangan makanan yang sangat lezat.</p>
+                               <p>Kejadian aneh ini terulang berturut-turut selama beberapa hari. Karena penasaran, pada hari berikutnya nenek berpura-pura pergi berburu ikan tetapi diam-diam mengintip melalui celah dinding rumahnya.</p>
+                               <p>Betapa terkejutnya sang nenek saat melihat Keong Emas di dalam tempayan berubah wujud menjadi seorang wanita cantik jelita. Wanita itu langsung menyapu lantai dan memasak makanan dengan cekatan. Nenek langsung masuk dan bertanya, "Siapakah engkau gerangan putri cantik?"</p>
+                               <p>Candra Kirana terkejut lalu menceritakan kisah malangnya yang dikutuk oleh penyihir jahat akibat kecemburuan saudaranya sendiri. Terharu akan nasib sang putri, nenek menampungnya dengan penuh kasih sayang.</p>`
+                    },
+                    {
+                        title: "Bab 3: Pertemuan Kembali dan Akhir Kebahagiaan",
+                        text: `<p>Sementara itu, Raden Inu Kertapati tidak percaya begitu saja saat diberitahu bahwa Candra Kirana menghilang. Ia menyamar sebagai rakyat biasa dan mengembara ke berbagai pelosok negeri untuk mencari tunangannya.</p>
+                               <p>Dalam pengembarannya, Raden Inu Kertapati sempat dihalangi oleh penyihir jahat yang menyamar menjadi burung gagak penunjuk jalan palsu. Namun berkat ketaatan Raden Inu pada petunjuk seorang kakek sakti yang ditolongnya, ia berhasil lolos dan diarahkan menuju Desa Dadapan.</p>
+                               <p>Setelah berjalan jauh, Raden Inu merasa sangat haus dan melihat sebuah gubuk kecil di tepi desa. Ia mengetuk pintu rumah tersebut untuk meminta seteguk air minum. Pintu dibuka oleh sang nenek, dan Raden Inu dipersilakan masuk.</p>
+                               <p>Saat duduk di dalam gubuk, Raden Inu terperanjat melihat sosok Candra Kirana keluar dari dapur membawa secangkir air. Seketika itu juga, karena kutukan penyihir hanya bisa patah jika Candra Kirana bertemu dengan cinta sejatinya, wujud Keong Emas pun sirna selamanya!</p>
+                               <p>Candra Kirana memboyong nenek baik hati itu ke istana. Kejahatan Dewi Galuh terbongkar, dan ia melarikan diri ke hutan karena takut mendapat hukuman. Candra Kirana dan Raden Inu Kertapati akhirnya menikah dan hidup bahagia selamanya.</p>`
+                    }
+                ]
+            },
+            {
+                title: "Bawang Merah Bawang Putih",
+                region: "Riau",
+                coverImage: "https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=800&q=80",
+                summary: "Kisah ketabahan Bawang Putih menghadapi ibu tiri jahat hingga mendapatkan keajaiban labu kuning.",
+                chapters: [
+                    {
+                        title: "Bab 1: Kehidupan Menderita Bawang Putih",
+                        text: `<p>Dahulu kala di sebuah desa yang tenang di Riau, hiduplah seorang gadis cantik, baik hati, dan tutur katanya lembut bernama Bawang Putih. Bawang Putih tinggal bersama ayah kandungnya yang sangat menyayanginya. Namun, ibu kandung Bawang Putih telah lama meninggal dunia.</p>
+                               <p>Suatu hari, ayah Bawang Putih menikah lagi dengan seorang janda yang memiliki anak sebaya Bawang Putih bernama Bawang Merah. Awalnya, ibu tiri dan Bawang Merah bersikap sangat manis. Namun tidak lama kemudian, ayah Bawang Putih jatuh sakit dan meninggal dunia.</p>
+                               <p>Setelah ayah Bawang Putih wafat, watak asli ibu tiri dan Bawang Merah mulai kelihatan. Mereka memperlakukan Bawang Putih seperti seorang pembantu di rumahnya sendiri. Setiap hari, Bawang Putih harus bangun sebelum subuh untuk menimba air, memasak, mencuci pakaian, dan membersihkan rumah tanpa pernah mengeluh.</p>
+                               <p>Sebaliknya, Bawang Merah dan ibunya hanya bermalas-malasan dan bersolek seharian. Jika ada pekerjaan Bawang Putih yang kurang memuaskan, ibu tiri tak segan membentak dan menghukum Bawang Putih tanpa belas kasihan.</p>`
+                    },
+                    {
+                        title: "Bab 2: Selendang Hanyut dan Nenek Gua",
+                        text: `<p>Suatu pagi saat mencuci pakaian di sungai yang beraliran deras, Bawang Putih tidak sengaja melepaskan selendang kesayangan milik ibu tirinya. Selendang itu terbawa arus sungai yang cepat. Bawang Putih sangat ketakutan akan dimarahi dan dipukul oleh ibu tirinya.</p>
+                               <p>Dengan memberanikan diri, Bawang Putih menyusuri tepi sungai berjam-jam untuk mencari selendang tersebut. Hingga menjelang sore, pencariannya sampai ke sebuah gua di lereng gunung. Di depan gua tersebut duduk seorang nenek tua penyendiri.</p>
+                               <p>Bawang Putih bertanya ramah kepada sang nenek tentang selendang yang hanyut. Nenek itu menjawab bahwa ia telah menemukan selendang tersebut. Namun, nenek mengajukan syarat: Bawang Putih harus membantunya membersihkan gua dan memasakkan makanan selama seminggu.</p>
+                               <p>Dengan senang hati dan sopan, Bawang Putih tinggal di gua tersebut selama seminggu. Ia bekerja dengan rajin, memasakkan makanan enak, dan merawat sang nenek seperti keluarganya sendiri. Setelah seminggu, nenek mengembalikan selendang ibu tirinya.</p>
+                               <p>Sebagai hadiah atas kebaikan dan kerajinan Bawang Putih, nenek menyuruhnya memilih satu dari dua buah labu sebagai buah tangan: labu berukuran besar atau labu berukuran kecil. Bawang Putih yang rendah hati memilih labu yang berukuran kecil karena merasa tidak kuat membawa labu yang besar.</p>`
+                    },
+                    {
+                        title: "Bab 3: Balasan Kebaikan dan Kejahatan",
+                        text: `<p>Setibanya di rumah, Bawang Putih dimarahi habis-habisan oleh ibu tirinya karena terlambat pulang seminggu. Saat Bawang Putih membelah labu kecil pemberian nenek untuk dimasak, betapa terkejutnya mereka! Di dalam labu kecil itu terpancar kilauan emas, permata, intan, dan perhiasan mewah yang tak ternilai harganya.</p>
+                               <p>Melihat hal itu, timbul sifat serakah ibu tiri dan Bawang Merah. Mereka menyuruh Bawang Merah untuk berpura-pura menghanyutkan selendang di sungai dan mendatangi gua tempat nenek tua itu tinggal.</p>
+                               <p>Bawang Merah mendatangi gua tersebut. Namun selama seminggu di sana, Bawang Merah bersikap sangat malas, kasar, dan menolak membantunya bekerja. Saat seminggu berlalu dan diberi pilihan labu, Bawang Merah dengan cepat mengambil labu yang paling besar lalu berlari pulang tanpa mengucapkan terima kasih.</p>
+                               <p>Setibanya di rumah, ibu tiri dan Bawang Merah mengunci pintu rapat-rapat agar Bawang Putih tidak melihatnya. Dengan gembira dan serakah, mereka membelah labu besar tersebut. Namun bukannya emas atau permata, dari dalam labu besar keluar berbagai ular beracun, kalajengking, dan binatang berbisa yang langsung menggigit mereka berdua hingga tewas akibat keserakahannya sendiri.</p>
+                               <p>Bawang Putih yang sabar dan baik hati akhirnya hidup bahagia membagikan kekayaannya kepada warga desa yang membutuhkan.</p>`
+                    }
+                ]
+            }
+        ];
+
+        let currentStoryIndex = 0;
+        let currentPageIndex = 0;
+
+        function renderStories() {
+            const grid = document.getElementById('storyGrid');
+            grid.innerHTML = '';
+            stories.forEach((story, index) => {
+                const card = document.createElement('div');
+                card.className = 'story-card';
+                card.innerHTML = `
+                    <div class="story-card-image">
+                        <img src="${story.coverImage}" alt="${story.title}">
+                        <span class="region-tag">📍 ${story.region}</span>
+                    </div>
+                    <div class="story-info">
+                        <h3>${story.title}</h3>
+                        <p>${story.summary}</p>
+                        <button class="read-btn" onclick="openStory(${index})">Baca Cerita Lengkap 📖</button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function openStory(index) {
+            currentStoryIndex = index;
+            currentPageIndex = 0;
+            document.getElementById('readerTitle').innerText = stories[index].title;
+            document.getElementById('bookTitle').innerText = stories[index].title;
+            document.getElementById('bookRegion').innerText = `Asal: ${stories[index].region}`;
+            
+            updatePageContent();
+            document.getElementById('reader').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeReader() {
+            document.getElementById('reader').classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        function updatePageContent() {
+            const story = stories[currentStoryIndex];
+            const ch = story.chapters[currentPageIndex];
+            
+            document.getElementById('chapterTitle').innerText = ch.title;
+            document.getElementById('bookText').innerHTML = ch.text;
+
+            const total = story.chapters.length;
+            document.getElementById('progressBar').style.width = `${((currentPageIndex + 1) / total) * 100}%`;
+            document.getElementById('pageInfo').innerText = `Bab ${currentPageIndex + 1} dari ${total}`;
+
+            document.getElementById('prevBtn').disabled = currentPageIndex === 0;
+            document.getElementById('nextBtn').disabled = currentPageIndex === total - 1;
+            document.getElementById('reader').scrollTop = 0;
+        }
+
+        function nextPage() {
+            if (currentPageIndex < stories[currentStoryIndex].chapters.length - 1) {
+                currentPageIndex++;
+                updatePageContent();
+            }
+        }
+
+        function previousPage() {
+            if (currentPageIndex > 0) {
+                currentPageIndex--;
+                updatePageContent();
+            }
+        }
+
+        function toggleDark() {
+            document.body.classList.toggle('dark');
+            const isDark = document.body.classList.contains('dark');
+            document.getElementById('themeBtn').innerText = isDark ? '☀️' : '🌙';
+        }
+
+        renderStories();
+    </script>
+</body>
+</html>
